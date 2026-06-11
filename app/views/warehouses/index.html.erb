@@ -1,15 +1,16 @@
 <div class="card-surface">
   <div class="row">
     <div>
-      <h2 style="margin: 0;">Склады</h2>
-      <p class="subtitle" style="margin-top: 6px;">Список ваших складов и быстрый переход к остаткам.</p>
+      <div class="eyebrow">Управление</div>
+      <h2 class="page-title">Склады</h2>
+      <p class="page-subtitle">Список складов и быстрый переход к остаткам по каждому объекту.</p>
     </div>
     <% if policy(Warehouse).create? %>
       <%= link_to "Новый склад", new_warehouse_path, class: "btn btn-primary btn-small" %>
     <% end %>
   </div>
 
-  <div style="height: 14px;"></div>
+  <div class="section-gap"></div>
 
   <div class="table-wrap">
     <table>
@@ -30,11 +31,16 @@
             </td>
           </tr>
         <% end %>
+        <% if @warehouses.empty? %>
+          <tr>
+            <td colspan="3" class="empty-cell">Склады пока не созданы.</td>
+          </tr>
+        <% end %>
       </tbody>
     </table>
   </div>
 </div>
 
-<div style="margin-top: 14px;">
-  <%== pagy_nav(@pagy) %>
+<div class="pagination-wrap">
+  <%== pagy_nav_if_needed(@pagy) %>
 </div>

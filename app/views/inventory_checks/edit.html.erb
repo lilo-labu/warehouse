@@ -1,0 +1,51 @@
+<div class="card-surface">
+  <div class="eyebrow">Инвентаризация</div>
+  <h2 class="page-title">Заполнение фактических остатков</h2>
+  <p class="page-subtitle">Склад: <%= @warehouse.name %> · Статус: <%= @inventory_check.status %></p>
+  <div class="section-gap"></div>
+
+  <%= form_with model: [@warehouse, @inventory_check] do |f| %>
+    <% if @inventory_check.errors.any? %>
+      <div class="flash flash-error">
+        <ul style="margin: 0; padding-left: 18px;">
+          <% @inventory_check.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Товар</th>
+            <th>Зона</th>
+            <th>Учётное</th>
+            <th>Фактическое</th>
+          </tr>
+        </thead>
+        <tbody>
+          <%= f.fields_for :inventory_check_items do |item_form| %>
+            <tr>
+              <td><%= item_form.object.product.name %></td>
+              <td><%= item_form.object.storage_zone.name %></td>
+              <td><%= item_form.object.expected_quantity %></td>
+              <td>
+                <%= item_form.hidden_field :id %>
+                <%= item_form.number_field :actual_quantity, min: 0, class: "qty-input" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-gap"></div>
+
+    <div class="actions-row">
+      <%= f.submit "Сохранить", class: "btn btn-primary btn-small" %>
+      <%= link_to "К списку", warehouse_inventory_checks_path(@warehouse), class: "btn btn-secondary btn-small" %>
+    </div>
+  <% end %>
+</div>

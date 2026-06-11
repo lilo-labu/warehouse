@@ -1,15 +1,16 @@
 <div class="card-surface">
   <div class="row">
     <div>
-      <h2 style="margin: 0;">Журнал операций</h2>
-      <p class="subtitle" style="margin-top: 6px;">История всех приходов и расходов с указанием пользователя.</p>
+      <div class="eyebrow">Журнал</div>
+      <h2 class="page-title">Операции склада</h2>
+      <p class="page-subtitle">История приходов, расходов и перемещений между зонами.</p>
     </div>
     <% if policy(StockMovement).create? %>
       <%= link_to "Новая операция", new_stock_movement_path, class: "btn btn-primary btn-small" %>
     <% end %>
   </div>
 
-  <div style="height: 14px;"></div>
+  <div class="section-gap"></div>
 
   <div class="table-wrap">
     <table>
@@ -19,6 +20,8 @@
           <th>Склад</th>
           <th>Товар</th>
           <th>Тип</th>
+          <th>Из зоны</th>
+          <th>В зону</th>
           <th>Количество</th>
           <th>Пользователь</th>
         </tr>
@@ -29,9 +32,16 @@
             <td><%= l(movement.created_at, format: :short) %></td>
             <td><%= movement.warehouse.name %></td>
             <td><%= movement.product.name %></td>
-            <td><%= movement.movement_type %></td>
+            <td><span class="status-pill <%= movement.movement_type %>"><%= movement.movement_type %></span></td>
+            <td><%= movement.from_storage_zone&.name %></td>
+            <td><%= movement.to_storage_zone&.name %></td>
             <td><%= movement.quantity %></td>
             <td><%= movement.user.email %></td>
+          </tr>
+        <% end %>
+        <% if @stock_movements.empty? %>
+          <tr>
+            <td colspan="8" class="empty-cell">Операции пока не проводились.</td>
           </tr>
         <% end %>
       </tbody>
@@ -39,6 +49,6 @@
   </div>
 </div>
 
-<div style="margin-top: 14px;">
-  <%== pagy_nav(@pagy) %>
+<div class="pagination-wrap">
+  <%== pagy_nav_if_needed(@pagy) %>
 </div>

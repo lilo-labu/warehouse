@@ -1,7 +1,7 @@
 <% if resource.errors.any? %>
-  <div class="price-meta" style="border-color: rgba(244,63,94,.5); color: #fecdd3;">
-    <p><%= pluralize(resource.errors.count, "ошибка") %> в форме:</p>
-    <ul>
+  <div class="flash flash-error">
+    <p style="margin: 0 0 8px;"><%= pluralize(resource.errors.count, "ошибка") %> в форме:</p>
+    <ul style="margin: 0; padding-left: 18px;">
       <% resource.errors.full_messages.each do |message| %>
         <li><%= message %></li>
       <% end %>

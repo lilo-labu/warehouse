@@ -1,18 +1,18 @@
 class CategoryPolicy < ApplicationPolicy
   def index?
-    true
+    user.administrator? || user.owner? || user.manager?
   end
 
   def create?
-    user.admin?
+    user.manager?
   end
 
   def update?
-    user.admin?
+    user.manager?
   end
 
   def destroy?
-    user.admin?
+    user.manager?
   end
 
   class Scope < Scope

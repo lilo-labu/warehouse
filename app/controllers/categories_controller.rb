@@ -1,4 +1,6 @@
 class CategoriesController < ApplicationController
+  include Auditable
+
   before_action :set_category, only: [:edit, :update, :destroy]
 
   def index
@@ -16,6 +18,7 @@ class CategoriesController < ApplicationController
     authorize @category
 
     if @category.save
+      log_audit("category.created", auditable: @category)
       redirect_to categories_path, notice: "Категория создана."
     else
       render :new, status: :unprocessable_entity
@@ -30,6 +33,7 @@ class CategoriesController < ApplicationController
     authorize @category
 
     if @category.update(category_params)
+      log_audit("category.updated", auditable: @category)
       redirect_to categories_path, notice: "Категория обновлена."
     else
       render :edit, status: :unprocessable_entity
@@ -38,6 +42,7 @@ class CategoriesController < ApplicationController
 
   def destroy
     authorize @category
+    log_audit("category.deleted", auditable: @category)
     @category.destroy
     redirect_to categories_path, notice: "Категория удалена."
   end

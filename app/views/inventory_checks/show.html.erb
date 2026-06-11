@@ -1,0 +1,62 @@
+<div class="card-surface">
+  <div class="row">
+    <div>
+      <div class="eyebrow">Инвентаризация</div>
+      <h2 class="page-title"><%= l(@inventory_check.created_at, format: :short) %></h2>
+      <p class="page-subtitle">
+        Склад: <%= @warehouse.name %> ·
+        Статус: <%= @inventory_check.status %> ·
+        Автор: <%= @inventory_check.user.email %>
+      </p>
+      <% if @inventory_check.notes.present? %>
+        <p class="page-subtitle"><%= @inventory_check.notes %></p>
+      <% end %>
+    </div>
+    <div class="actions-row" style="margin-top: 0;">
+      <% if policy(@inventory_check).update? %>
+        <%= link_to "Заполнить", edit_warehouse_inventory_check_path(@warehouse, @inventory_check), class: "btn btn-secondary btn-small" %>
+      <% end %>
+      <% if policy(@inventory_check).complete? %>
+        <%= button_to "Завершить", complete_warehouse_inventory_check_path(@warehouse, @inventory_check), method: :patch, class: "btn btn-primary btn-small", form: { data: { turbo_confirm: "Завершить инвентаризацию и скорректировать остатки?" } } %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="section-gap"></div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Товар</th>
+          <th>Зона</th>
+          <th>Учётное</th>
+          <th>Фактическое</th>
+          <th>Разница</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @inventory_check.inventory_check_items.includes(:product, :storage_zone).each do |item| %>
+          <tr>
+            <td><%= item.product.name %></td>
+            <td><%= item.storage_zone.name %></td>
+            <td><%= item.expected_quantity %></td>
+            <td><%= item.actual_quantity.nil? ? "—" : item.actual_quantity %></td>
+            <td>
+              <% if item.difference.present? && item.difference != 0 %>
+                <span class="status-pill <%= item.difference.positive? ? "inbound" : "outbound" %>">
+                  <%= item.difference > 0 ? "+#{item.difference}" : item.difference %>
+                </span>
+              <% else %>
+                0
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-gap"></div>
+  <%= link_to "К списку", warehouse_inventory_checks_path(@warehouse), class: "btn btn-secondary btn-small" %>
+</div>

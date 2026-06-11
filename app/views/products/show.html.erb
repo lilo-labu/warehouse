@@ -1,8 +1,9 @@
 <div class="card-surface">
   <div class="row">
     <div>
-      <h2 style="margin: 0;"><%= @product.name %></h2>
-      <p class="subtitle" style="margin-top: 6px;">SKU: <%= @product.sku %> | Категория: <%= @product.category.name %></p>
+      <div class="eyebrow">Товар</div>
+      <h2 class="page-title"><%= @product.name %></h2>
+      <p class="page-subtitle">SKU: <%= @product.sku %> · Категория: <%= @product.category.name %></p>
     </div>
     <div class="actions-row" style="margin-top: 0;">
       <% if policy(@product).update? %>
@@ -13,31 +14,36 @@
   </div>
 </div>
 
-<div style="height: 16px;"></div>
+<div class="section-gap"></div>
 
 <div class="card-surface">
-  <h2 style="margin: 0 0 10px;">Остатки по складам</h2>
+  <div class="eyebrow">Остатки</div>
+  <h2 class="page-title" style="font-size: 24px; margin-top: 6px;">По складам</h2>
+  <div class="section-gap"></div>
+
   <div class="table-wrap">
     <table>
       <thead>
-      <tr>
-        <th>Склад</th>
-        <th>Количество</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @inventories.each do |inventory| %>
         <tr>
-          <td><%= inventory.warehouse.name %></td>
-          <td><%= inventory.quantity %></td>
+          <th>Склад</th>
+          <th>Зона</th>
+          <th>Количество</th>
         </tr>
-      <% end %>
-      <% if @inventories.empty? %>
-        <tr>
-          <td colspan="2" style="color:#94a3b8;">Пока нет остатков по этому товару.</td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
-</div>
+      </thead>
+      <tbody>
+        <% @inventories.each do |inventory| %>
+          <tr>
+            <td><%= inventory.warehouse.name %></td>
+            <td><%= inventory.storage_zone.name %></td>
+            <td><%= inventory.quantity %></td>
+          </tr>
+        <% end %>
+        <% if @inventories.empty? %>
+          <tr>
+            <td colspan="3" class="empty-cell">Пока нет остатков по этому товару.</td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
 </div>

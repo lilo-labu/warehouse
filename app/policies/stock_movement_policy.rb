@@ -4,12 +4,18 @@ class StockMovementPolicy < ApplicationPolicy
   end
 
   def create?
-    user.admin? || user.manager?
+    user.can_operate_stock?
   end
 
   class Scope < Scope
     def resolve
-      scope.includes(:warehouse, :product, :user).order(created_at: :desc)
+      scoped = scope.includes(:warehouse, :product, :user).order(created_at: :desc)
+      return scoped if user.administrator?
+
+      warehouse_ids = user.accessible_warehouse_ids
+      return scoped.none if warehouse_ids.empty?
+
+      scoped.where(warehouse_id: warehouse_ids)
     end
   end
 end

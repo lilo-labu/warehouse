@@ -1,0 +1,124 @@
+<div class="card-surface">
+  <div class="eyebrow">Аналитика</div>
+  <h2 class="page-title">Обзор системы</h2>
+  <p class="page-subtitle">Ключевые показатели по доступным складам за последние 30 дней.</p>
+</div>
+
+<div class="section-gap"></div>
+
+<div class="stats">
+  <div class="stat card-surface">
+    <div class="eyebrow">Склады</div>
+    <div class="value"><%= @warehouses_count %></div>
+  </div>
+  <div class="stat card-surface">
+    <div class="eyebrow">Товаров</div>
+    <div class="value"><%= @products_count %></div>
+  </div>
+  <div class="stat card-surface">
+    <div class="eyebrow">Остаток, шт.</div>
+    <div class="value"><%= @total_stock %></div>
+  </div>
+  <div class="stat card-surface">
+    <div class="eyebrow">Сотрудников</div>
+    <div class="value"><%= @staff_count %></div>
+  </div>
+</div>
+
+<div class="section-gap"></div>
+
+<div class="stats">
+  <div class="stat card-surface">
+    <div class="eyebrow">Приход за 30 дн.</div>
+    <div class="value"><%= @inbound_30d %></div>
+  </div>
+  <div class="stat card-surface">
+    <div class="eyebrow">Расход за 30 дн.</div>
+    <div class="value"><%= @outbound_30d %></div>
+  </div>
+  <div class="stat card-surface">
+    <div class="eyebrow">Перемещения</div>
+    <div class="value"><%= @transfer_30d %></div>
+  </div>
+  <div class="stat card-surface">
+    <div class="eyebrow">Инвентаризаций</div>
+    <div class="value"><%= @inventory_checks_count %></div>
+  </div>
+</div>
+
+<div class="section-gap"></div>
+
+<div class="card-surface">
+  <div class="row">
+    <div>
+      <div class="eyebrow">Низкий остаток</div>
+      <h2 class="page-title" style="font-size: 24px; margin-top: 6px;">Товары ≤ 5 шт.</h2>
+    </div>
+    <%= link_to "Экспорт остатков", export_report_path("stocks"), class: "btn btn-secondary btn-small" %>
+  </div>
+  <div class="section-gap"></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Склад</th>
+          <th>Зона</th>
+          <th>Товар</th>
+          <th>Количество</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @low_stock.each do |inventory| %>
+          <tr>
+            <td><%= inventory.warehouse.name %></td>
+            <td><%= inventory.storage_zone.name %></td>
+            <td><%= inventory.product.name %></td>
+            <td><%= inventory.quantity %></td>
+          </tr>
+        <% end %>
+        <% if @low_stock.empty? %>
+          <tr>
+            <td colspan="4" class="empty-cell">Критически низких остатков нет.</td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="section-gap"></div>
+
+<div class="card-surface">
+  <div class="eyebrow">Последние операции</div>
+  <h2 class="page-title" style="font-size: 24px; margin-top: 6px;">За 30 дней</h2>
+  <div class="section-gap"></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Дата</th>
+          <th>Склад</th>
+          <th>Товар</th>
+          <th>Тип</th>
+          <th>Кол-во</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @recent_movements.each do |movement| %>
+          <tr>
+            <td><%= l(movement.created_at, format: :short) %></td>
+            <td><%= movement.warehouse.name %></td>
+            <td><%= movement.product.name %></td>
+            <td><span class="status-pill <%= movement.movement_type %>"><%= movement.movement_type %></span></td>
+            <td><%= movement.quantity %></td>
+          </tr>
+        <% end %>
+        <% if @recent_movements.empty? %>
+          <tr>
+            <td colspan="5" class="empty-cell">Операций за период нет.</td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

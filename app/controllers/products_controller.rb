@@ -1,4 +1,6 @@
 class ProductsController < ApplicationController
+  include Auditable
+
   before_action :set_product, only: [:show, :edit, :update, :destroy]
   before_action :load_categories, only: [:new, :create, :edit, :update]
 
@@ -10,7 +12,7 @@ class ProductsController < ApplicationController
 
   def show
     authorize @product
-    @inventories = @product.inventories.includes(:warehouse).joins(:warehouse).order("warehouses.name ASC")
+    @inventories = @product.inventories.includes(:warehouse, :storage_zone).joins(:warehouse).order("warehouses.name ASC")
   end
 
   def new
@@ -23,6 +25,7 @@ class ProductsController < ApplicationController
     authorize @product
 
     if @product.save
+      log_audit("product.created", auditable: @product)
       redirect_to product_path(@product), notice: "Товар создан."
     else
       render :new, status: :unprocessable_entity
@@ -37,6 +40,7 @@ class ProductsController < ApplicationController
     authorize @product
 
     if @product.update(product_params)
+      log_audit("product.updated", auditable: @product)
       redirect_to product_path(@product), notice: "Товар обновлён."
     else
       render :edit, status: :unprocessable_entity
@@ -45,6 +49,7 @@ class ProductsController < ApplicationController
 
   def destroy
     authorize @product
+    log_audit("product.deleted", auditable: @product)
     @product.destroy
     redirect_to products_path, notice: "Товар удалён."
   end

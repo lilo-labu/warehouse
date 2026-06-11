@@ -1,0 +1,7 @@
+<div class="card-surface form-card">
+  <div class="eyebrow">Зона хранения</div>
+  <h2 class="page-title">Новая зона</h2>
+  <p class="page-subtitle">Склад: <%= @warehouse.name %></p>
+  <div class="section-gap"></div>
+  <%= render "form", warehouse: @warehouse, storage_zone: @storage_zone %>
+</div>

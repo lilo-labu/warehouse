@@ -1,6 +1,6 @@
 <%= form_with(model: warehouse) do |f| %>
   <% if warehouse.errors.any? %>
-    <div class="price-meta" style="border-color: rgba(244,63,94,.5); color: #fecdd3;">
+    <div class="flash flash-error">
       <p>Проверьте поля формы:</p>
       <ul style="margin: 10px 0 0; padding-left: 18px;">
         <% warehouse.errors.full_messages.each do |msg| %>
@@ -19,6 +19,13 @@
     <%= f.label :location, "Локация" %>
     <%= f.text_field :location, placeholder: "Город / адрес" %>
   </div>
+
+  <% if policy(warehouse).assign_owner? %>
+    <div class="form-field">
+      <%= f.label :owner_id, "Владелец склада" %>
+      <%= f.collection_select :owner_id, User.owner.order(:email), :id, :email, { include_blank: "Не назначен" } %>
+    </div>
+  <% end %>
 
   <div class="actions-row">
     <%= f.submit "Сохранить", class: "btn btn-primary btn-small" %>

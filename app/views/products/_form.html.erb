@@ -1,6 +1,6 @@
 <%= form_with(model: product) do |f| %>
   <% if product.errors.any? %>
-    <div class="price-meta" style="border-color: rgba(244,63,94,.5); color: #fecdd3;">
+    <div class="flash flash-error">
       <ul style="margin: 0; padding-left: 18px;">
         <% product.errors.full_messages.each do |msg| %>
           <li><%= msg %></li>

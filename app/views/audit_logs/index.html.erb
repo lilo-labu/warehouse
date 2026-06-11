@@ -1,0 +1,49 @@
+<div class="card-surface">
+  <div class="eyebrow">Безопасность</div>
+  <h2 class="page-title">Журнал действий</h2>
+  <p class="page-subtitle">История изменений в системе: пользователи, склады, операции и отчёты.</p>
+</div>
+
+<div class="section-gap"></div>
+
+<div class="card-surface">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Дата</th>
+          <th>Пользователь</th>
+          <th>Действие</th>
+          <th>Объект</th>
+          <th>Детали</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @audit_logs.each do |log| %>
+          <tr>
+            <td><%= l(log.created_at, format: :short) %></td>
+            <td><%= log.user&.email || "Система" %></td>
+            <td><%= log.action_label %></td>
+            <td>
+              <% if log.auditable.present? %>
+                <%= log.auditable_type %> #<%= log.auditable_id %>
+              <% else %>
+                —
+              <% end %>
+            </td>
+            <td><%= log.metadata.present? ? log.metadata.to_json : "—" %></td>
+          </tr>
+        <% end %>
+        <% if @audit_logs.empty? %>
+          <tr>
+            <td colspan="5" class="empty-cell">Записей пока нет.</td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="pagination-wrap">
+  <%== pagy_nav_if_needed(@pagy) %>
+</div>

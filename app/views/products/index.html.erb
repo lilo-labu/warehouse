@@ -1,15 +1,16 @@
 <div class="card-surface">
   <div class="row">
     <div>
-      <h2 style="margin: 0;">Товары</h2>
-      <p class="subtitle" style="margin-top: 6px;">Каталог товаров с SKU и категориями.</p>
+      <div class="eyebrow">Каталог</div>
+      <h2 class="page-title">Товары</h2>
+      <p class="page-subtitle">Карточки товаров с SKU, категориями и остатками по складам.</p>
     </div>
     <% if policy(Product).create? %>
       <%= link_to "Новый товар", new_product_path, class: "btn btn-primary btn-small" %>
     <% end %>
   </div>
 
-  <div style="height: 14px;"></div>
+  <div class="section-gap"></div>
 
   <div class="table-wrap">
     <table>
@@ -28,11 +29,16 @@
             <td><%= product.category.name %></td>
           </tr>
         <% end %>
+        <% if @products.empty? %>
+          <tr>
+            <td colspan="3" class="empty-cell">Товары пока не добавлены.</td>
+          </tr>
+        <% end %>
       </tbody>
     </table>
   </div>
 </div>
 
-<div style="margin-top: 14px;">
-  <%== pagy_nav(@pagy) %>
+<div class="pagination-wrap">
+  <%== pagy_nav_if_needed(@pagy) %>
 </div>

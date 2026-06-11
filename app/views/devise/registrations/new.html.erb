@@ -1,31 +1,39 @@
 <div class="auth-shell">
-  <div class="auth-card">
-    <h2 style="margin-top: 0;">Регистрация</h2>
-    <p class="subtitle" style="margin-top: 8px;">Создайте аккаунт для работы в Warehouse Service.</p>
+  <div class="auth-hero">
+    <div class="badge">Новый пользователь</div>
+    <h2 class="auth-title">Регистрация</h2>
+    <p class="auth-subtitle">Создайте аккаунт для работы с системой управления складом.</p>
+  </div>
 
+  <div class="auth-card">
     <%= form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
       <%= render "devise/shared/error_messages", resource: resource %>
 
       <div class="form-field">
         <%= f.label :email, "Email" %>
-        <%= f.email_field :email, autofocus: true, autocomplete: "email" %>
+        <%= f.email_field :email, autofocus: true, autocomplete: "email", placeholder: "you@company.com" %>
       </div>
 
       <div class="form-field">
         <%= f.label :password, "Пароль" %>
-        <%= f.password_field :password, autocomplete: "new-password" %>
+        <% if @minimum_password_length %>
+          <span class="form-hint">Минимум <%= @minimum_password_length %> символов</span>
+        <% end %>
+        <%= f.password_field :password, autocomplete: "new-password", placeholder: "Придумайте пароль" %>
       </div>
 
       <div class="form-field">
         <%= f.label :password_confirmation, "Подтверждение пароля" %>
-        <%= f.password_field :password_confirmation, autocomplete: "new-password" %>
+        <%= f.password_field :password_confirmation, autocomplete: "new-password", placeholder: "Повторите пароль" %>
       </div>
 
-      <div style="margin-top: 14px;">
-        <%= f.submit "Создать аккаунт", class: "btn btn-primary" %>
+      <div class="actions-row">
+        <%= f.submit "Создать аккаунт", class: "btn btn-primary btn-full" %>
       </div>
     <% end %>
 
-    <%= render "devise/shared/links" %>
+    <div class="auth-footer">
+      <p>Уже есть аккаунт? <%= link_to "Войти", new_user_session_path, class: "auth-link" %></p>
+    </div>
   </div>
 </div>

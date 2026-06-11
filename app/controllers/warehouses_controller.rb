@@ -1,4 +1,6 @@
 class WarehousesController < ApplicationController
+  include Auditable
+
   before_action :set_warehouse, only: [:show, :edit, :update, :destroy]
 
   def index
@@ -8,7 +10,7 @@ class WarehousesController < ApplicationController
 
   def show
     authorize @warehouse
-    @inventories = @warehouse.inventories.includes(:product).joins(:product).order("products.name ASC")
+    @inventories = @warehouse.inventories.includes(:product, :storage_zone).joins(:product).order("products.name ASC")
   end
 
   def new
@@ -21,6 +23,7 @@ class WarehousesController < ApplicationController
     authorize @warehouse
 
     if @warehouse.save
+      log_audit("warehouse.created", auditable: @warehouse, metadata: { warehouse_id: @warehouse.id })
       redirect_to warehouse_path(@warehouse), notice: "Склад создан."
     else
       render :new, status: :unprocessable_entity
@@ -35,6 +38,7 @@ class WarehousesController < ApplicationController
     authorize @warehouse
 
     if @warehouse.update(warehouse_params)
+      log_audit("warehouse.updated", auditable: @warehouse, metadata: { warehouse_id: @warehouse.id })
       redirect_to warehouse_path(@warehouse), notice: "Склад обновлён."
     else
       render :edit, status: :unprocessable_entity
@@ -43,6 +47,7 @@ class WarehousesController < ApplicationController
 
   def destroy
     authorize @warehouse
+    log_audit("warehouse.deleted", auditable: @warehouse, metadata: { warehouse_id: @warehouse.id })
     @warehouse.destroy
     redirect_to warehouses_path, notice: "Склад удалён."
   end
@@ -54,6 +59,8 @@ class WarehousesController < ApplicationController
   end
 
   def warehouse_params
-    params.require(:warehouse).permit(:name, :location)
+    permitted = [:name, :location]
+    permitted << :owner_id if policy(@warehouse || Warehouse).assign_owner?
+    params.require(:warehouse).permit(permitted)
   end
 end

@@ -6,40 +6,49 @@
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
-
-    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "custom", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
+  <body class="<%= body_css_class %>">
     <header class="top-nav">
       <div class="container nav-wrap">
         <%= link_to "Warehouse Service", (user_signed_in? ? authenticated_root_path : root_path), class: "brand" %>
         <nav class="menu">
           <% if user_signed_in? %>
-            <%= link_to "Склады", warehouses_path %>
-            <%= link_to "Товары", products_path %>
-            <%= link_to "Операции", stock_movements_path %>
-            <% if current_user.admin? %>
-              <%= link_to "Категории", categories_path %>
+            <%= link_to "Склады", warehouses_path, class: nav_link_class(warehouses_path) %>
+            <%= link_to "Товары", products_path, class: nav_link_class(products_path) %>
+            <%= link_to "Операции", stock_movements_path, class: nav_link_class(stock_movements_path) %>
+            <% if policy(Category).index? %>
+              <%= link_to "Категории", categories_path, class: nav_link_class(categories_path) %>
             <% end %>
-            <span class="chip"><%= current_user.email %> (<%= current_user.role %>)</span>
-            <%= button_to "Выход", destroy_user_session_path, method: :delete, class: "btn btn-secondary" %>
+            <% if policy(User).index? %>
+              <%= link_to "Пользователи", users_path, class: nav_link_class(users_path) %>
+            <% end %>
+            <% if current_user.can_view_analytics? %>
+              <%= link_to "Аналитика", analytics_path, class: nav_link_class(analytics_path) %>
+              <%= link_to "Отчёты", reports_path, class: nav_link_class(reports_path) %>
+            <% end %>
+            <% if policy(AuditLog).index? %>
+              <%= link_to "Журнал", audit_logs_path, class: nav_link_class(audit_logs_path) %>
+            <% end %>
+            <span class="user-badge"><%= current_user.email %> · <%= current_user.role_label %></span>
+            <%= button_to "Выход", destroy_user_session_path, method: :delete, class: "btn btn-secondary btn-small" %>
           <% else %>
-            <%= link_to "Главная", root_path %>
-            <%= link_to "Вход", new_user_session_path %>
-            <%= link_to "Регистрация", new_user_registration_path %>
+            <%= link_to "Главная", root_path, class: nav_link_class(root_path) %>
+            <%= link_to "Вход", new_user_session_path, class: nav_link_class(new_user_session_path) %>
+            <%= link_to "Регистрация", new_user_registration_path, class: "menu-link menu-link-accent" %>
           <% end %>
         </nav>
       </div>
     </header>
 
-    <main class="container" style="padding-top: 24px; padding-bottom: 24px;">
+    <main class="container app-main">
       <% if notice.present? %>
-        <p class="price-meta" style="border-color: rgba(16,185,129,.5); color: #86efac;"><%= notice %></p>
+        <p class="flash flash-success"><%= notice %></p>
       <% end %>
       <% if alert.present? %>
-        <p class="price-meta" style="border-color: rgba(244,63,94,.5); color: #fecdd3;"><%= alert %></p>
+        <p class="flash flash-error"><%= alert %></p>
       <% end %>
       <%= yield %>
     </main>

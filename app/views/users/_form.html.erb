@@ -1,0 +1,47 @@
+<%= form_with model: user do |f| %>
+  <% if user.errors.any? %>
+    <div class="flash flash-error">
+      <ul style="margin: 0; padding-left: 18px;">
+        <% user.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="form-field">
+    <%= f.label :email, "Email" %>
+    <%= f.email_field :email, placeholder: "user@example.com" %>
+  </div>
+
+  <div class="form-field">
+    <%= f.label :password, user.persisted? ? "Новый пароль" : "Пароль" %>
+    <%= f.password_field :password, placeholder: user.persisted? ? "Оставьте пустым, чтобы не менять" : "Минимум 6 символов" %>
+  </div>
+
+  <div class="form-field">
+    <%= f.label :password_confirmation, "Подтверждение пароля" %>
+    <%= f.password_field :password_confirmation %>
+  </div>
+
+  <div class="form-field">
+    <%= f.label :role, "Роль" %>
+    <%= f.select :role, @roles.map { |key, label| [label, key] }, {}, { id: "user_role_select" } %>
+  </div>
+
+  <div class="form-field" id="warehouse-assignments">
+    <%= f.label :warehouse_ids, "Склады" %>
+    <%= f.collection_check_boxes :warehouse_ids, @warehouses, :id, :name do |box| %>
+      <div class="checkbox-row">
+        <%= box.check_box(checked: user.assigned_warehouses.exists?(id: box.value)) %>
+        <%= box.label %>
+      </div>
+    <% end %>
+    <p class="form-hint">Для кладовщика можно выбрать только один склад. Менеджер может быть назначен на несколько складов.</p>
+  </div>
+
+  <div class="actions-row">
+    <%= f.submit "Сохранить", class: "btn btn-primary btn-small" %>
+    <%= link_to "Отмена", users_path, class: "btn btn-secondary btn-small" %>
+  </div>
+<% end %>

@@ -1,0 +1,18 @@
+<div class="card-surface">
+  <div class="eyebrow">Отчёты</div>
+  <h2 class="page-title">Экспорт данных</h2>
+  <p class="page-subtitle">Скачайте CSV-отчёты по доступным складам для анализа в Excel.</p>
+</div>
+
+<div class="section-gap"></div>
+
+<div class="features-grid">
+  <% @report_types.each do |type, label| %>
+    <div class="feature card-surface">
+      <h3><%= label.capitalize %></h3>
+      <p class="page-subtitle">Формат CSV с разделителем «;», кодировка UTF-8.</p>
+      <div class="section-gap"></div>
+      <%= link_to "Скачать CSV", export_report_path(type), class: "btn btn-primary btn-small" %>
+    </div>
+  <% end %>
+</div>

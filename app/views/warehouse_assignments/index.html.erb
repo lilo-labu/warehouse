@@ -1,0 +1,71 @@
+<div class="card-surface">
+  <div class="eyebrow"><%= @warehouse.name %></div>
+  <h2 class="page-title">Назначения на склад</h2>
+  <p class="page-subtitle">Менеджеры и кладовщики, закреплённые за этим складом.</p>
+
+  <div class="section-gap"></div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Email</th>
+          <th>Роль</th>
+          <th>Действия</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @assignments.each do |assignment| %>
+          <tr>
+            <td><%= assignment.user.email %></td>
+            <td><%= assignment.user.role_label %></td>
+            <td>
+              <%= button_to "Снять", warehouse_warehouse_assignment_path(@warehouse, assignment), method: :delete, class: "btn-link btn-link-danger", form: { data: { turbo_confirm: "Снять назначение?" } } %>
+            </td>
+          </tr>
+        <% end %>
+        <% if @assignments.empty? %>
+          <tr>
+            <td colspan="3" class="empty-cell">Назначений пока нет.</td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="section-gap"></div>
+
+<div class="card-surface form-card">
+  <div class="eyebrow">Добавить назначение</div>
+  <h2 class="page-title" style="font-size: 22px; margin-top: 6px;">Назначить сотрудника</h2>
+  <div class="section-gap"></div>
+
+  <% if @available_managers.any? %>
+    <h3 class="page-subtitle">Менеджеры</h3>
+    <% @available_managers.each do |user| %>
+      <div class="actions-row">
+        <span><%= user.email %></span>
+        <%= button_to "Назначить", warehouse_warehouse_assignments_path(@warehouse), method: :post, params: { user_id: user.id }, class: "btn btn-secondary btn-small" %>
+      </div>
+    <% end %>
+  <% end %>
+
+  <% if @available_workers.any? %>
+    <div class="section-gap"></div>
+    <h3 class="page-subtitle">Кладовщики</h3>
+    <% @available_workers.each do |user| %>
+      <div class="actions-row">
+        <span><%= user.email %></span>
+        <%= button_to "Назначить", warehouse_warehouse_assignments_path(@warehouse), method: :post, params: { user_id: user.id }, class: "btn btn-secondary btn-small" %>
+      </div>
+    <% end %>
+  <% end %>
+
+  <% if @available_managers.empty? && @available_workers.empty? %>
+    <p class="page-subtitle">Нет доступных сотрудников для назначения. Создайте пользователя в разделе «Пользователи».</p>
+  <% end %>
+
+  <div class="section-gap"></div>
+  <%= link_to "К складу", warehouse_path(@warehouse), class: "btn btn-secondary btn-small" %>
+</div>

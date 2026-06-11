@@ -4,24 +4,41 @@ class ProductPolicy < ApplicationPolicy
   end
 
   def show?
-    true
+    visible_product?
   end
 
   def create?
-    user.admin? || user.manager?
+    user.manager?
   end
 
   def update?
-    user.admin? || user.manager?
+    user.manager?
   end
 
   def destroy?
-    user.admin?
+    user.manager?
   end
 
   class Scope < Scope
     def resolve
-      scope.includes(:category)
+      scoped = scope.includes(:category)
+      return scoped if user.administrator? || user.manager?
+
+      warehouse_ids = user.accessible_warehouse_ids
+      return scoped.none if warehouse_ids.empty?
+
+      scoped.joins(:inventories).where(inventories: { warehouse_id: warehouse_ids }).distinct
     end
+  end
+
+  private
+
+  def visible_product?
+    return true if user.administrator? || user.manager?
+
+    warehouse_ids = user.accessible_warehouse_ids
+    return false if warehouse_ids.empty?
+
+    record.inventories.exists?(warehouse_id: warehouse_ids)
   end
 end

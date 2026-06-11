@@ -1,0 +1,31 @@
+<%= form_with model: [warehouse, storage_zone] do |f| %>
+  <% if storage_zone.errors.any? %>
+    <div class="flash flash-error">
+      <ul style="margin: 0; padding-left: 18px;">
+        <% storage_zone.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="form-field">
+    <%= f.label :code, "Код зоны" %>
+    <%= f.text_field :code, placeholder: "A-01" %>
+  </div>
+
+  <div class="form-field">
+    <%= f.label :name, "Название" %>
+    <%= f.text_field :name, placeholder: "Стеллаж A" %>
+  </div>
+
+  <div class="form-field">
+    <%= f.label :description, "Описание" %>
+    <%= f.text_area :description, rows: 3 %>
+  </div>
+
+  <div class="actions-row">
+    <%= f.submit "Сохранить", class: "btn btn-primary btn-small" %>
+    <%= link_to "Отмена", warehouse_storage_zones_path(warehouse), class: "btn btn-secondary btn-small" %>
+  </div>
+<% end %>

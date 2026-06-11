@@ -1,0 +1,18 @@
+<div class="card-surface form-card">
+  <div class="eyebrow">Инвентаризация</div>
+  <h2 class="page-title">Новая инвентаризация</h2>
+  <p class="page-subtitle">Будут созданы позиции по всем текущим остаткам склада <%= @warehouse.name %>.</p>
+  <div class="section-gap"></div>
+
+  <%= form_with url: warehouse_inventory_checks_path(@warehouse) do |f| %>
+    <div class="form-field">
+      <%= label_tag :notes, "Комментарий" %>
+      <%= text_area_tag "inventory_check[notes]", nil, rows: 3, placeholder: "Необязательно" %>
+    </div>
+
+    <div class="actions-row">
+      <%= f.submit "Начать инвентаризацию", class: "btn btn-primary btn-small" %>
+      <%= link_to "Отмена", warehouse_inventory_checks_path(@warehouse), class: "btn btn-secondary btn-small" %>
+    </div>
+  <% end %>
+</div>
